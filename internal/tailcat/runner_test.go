@@ -26,8 +26,8 @@ func TestServeConfigRequiresAllowKey(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	joined := strings.Join(args, " ")
-	if !strings.Contains(joined, "--allow=nodekey:0123456789abcdef0123456789abcdef") {
-		t.Fatalf("missing --allow in args: %v", args)
+	if !strings.Contains(joined, "serve --allow=nodekey:0123456789abcdef0123456789abcdef --log all") {
+		t.Fatalf("expected --allow before target all, got: %v", args)
 	}
 	if !strings.Contains(joined, "--derpmap-url=https://derp.xdove.win/derpmap.json") {
 		t.Fatalf("missing --derpmap-url in args: %v", args)

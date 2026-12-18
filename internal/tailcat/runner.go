@@ -50,7 +50,8 @@ func (c ServeConfig) BuildServeArgs() ([]string, error) {
 	if strings.TrimSpace(c.KeyPath) != "" {
 		args = append(args, "--key="+strings.TrimSpace(c.KeyPath))
 	}
-	args = append(args, "serve", target, "--allow="+strings.TrimSpace(c.ControllerAllowKey))
+	// tailcat v0.8.0 requires serve flags (--allow, --log) BEFORE positional target ("all").
+	args = append(args, "serve", "--allow="+strings.TrimSpace(c.ControllerAllowKey), "--log", target)
 	return args, nil
 }
 
