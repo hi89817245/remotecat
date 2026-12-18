@@ -1,0 +1,7 @@
+data/
+dist/
+*.syso
+*.private.json
+.env
+__pycache__/
+agent-data/

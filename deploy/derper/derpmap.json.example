@@ -1,0 +1,19 @@
+{
+  "Regions": {
+    "901": {
+      "RegionID": 901,
+      "RegionCode": "tpe-gscc",
+      "RegionName": "Taipei GSCC Dedicated DERP",
+      "Nodes": [
+        {
+          "Name": "901a",
+          "RegionID": 901,
+          "HostName": "derp.xdove.win",
+          "IPv4": "124.155.143.9",
+          "DERPPort": 443,
+          "STUNPort": 3478
+        }
+      ]
+    }
+  }
+}

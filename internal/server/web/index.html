@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="mint">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>🐱 RemoteCat 遠端貓｜免帳號 P2P 加密遠端維運與 AI 協作中控台</title>
+  <script>
+    try {
+      const VALID = ["mint", "sky", "caramel", "shield", "clean", "monolith"];
+      const saved = localStorage.getItem("gscc_theme:remotecat");
+      const theme = VALID.includes(saved) ? saved : "mint";
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (_) {}
+  </script>
+  <style>
+    :root, [data-theme="mint"] {
+      --bg: #f1faf7; --surface: #ffffff; --surface-2: #e6f6f0;
+      --ink: #0f2e29; --muted: #4b6b64; --border: #cbe6dc;
+      --accent: #0f766e; --accent-2: #d97706; --accent-soft: #ccfbf1;
+      --ok: #047857; --warn: #b45309; --danger: #be123c;
+      --shadow: 0 10px 28px rgba(15, 46, 41, 0.08);
+    }
+    [data-theme="sky"] {
+      --bg: #f0f8ff; --surface: #ffffff; --surface-2: #e3f2fd;
+      --ink: #0f2744; --muted: #4a6582; --border: #c5dff5;
+      --accent: #0284c7; --accent-2: #f59e0b; --accent-soft: #e0f2fe;
+      --ok: #047857; --warn: #b45309; --danger: #be123c;
+      --shadow: 0 10px 28px rgba(15, 39, 68, 0.08);
+    }
+    [data-theme="caramel"] {
+      --bg: #fdf8f1; --surface: #ffffff; --surface-2: #f9efe1;
+      --ink: #382214; --muted: #7a5c47; --border: #ecd9c1;
+      --accent: #c25e1a; --accent-2: #0f766e; --accent-soft: #ffedd5;
+      --ok: #15803d; --warn: #b45309; --danger: #be123c;
+      --shadow: 0 10px 28px rgba(56, 34, 20, 0.08);
+    }
+    [data-theme="shield"] {
+      --bg: #0b1222; --surface: #131d33; --surface-2: #1b2844;
+      --ink: #f1f5f9; --muted: #94a3b8; --border: #263657;
+      --accent: #38bdf8; --accent-2: #fbbf24; --accent-soft: rgba(56,189,248,0.16);
+      --ok: #34d399; --warn: #fbbf24; --danger: #fb7185;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    [data-theme="clean"] {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9;
+      --ink: #0f172a; --muted: #475569; --border: #dbe3ec;
+      --accent: #2563eb; --accent-2: #0f766e; --accent-soft: #dbeafe;
+      --ok: #047857; --warn: #b45309; --danger: #be123c;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="monolith"] {
+      --bg: #0c0e12; --surface: #151922; --surface-2: #1f2533;
+      --ink: #f8fafc; --muted: #9ca3af; --border: #2d3548;
+      --accent: #10b981; --accent-2: #f59e0b; --accent-soft: rgba(16,185,129,0.16);
+      --ok: #34d399; --warn: #fbbf24; --danger: #fb7185;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5;
+    }
+    .shell { max-width: 1320px; margin: 0 auto; padding: 14px 18px 48px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 18px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--accent);
+      color: #fff; display: grid; place-items: center; font-size: 1.5rem; font-weight: 900;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 900; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 800; background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .pill-ok { background: rgba(4,120,87,0.14); color: var(--ok); }
+    .pill-danger { background: rgba(190,18,60,0.14); color: var(--danger); }
+    .btn, select, input, textarea {
+      font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink); padding: 7px 12px; font-size: 0.85rem;
+    }
+    .btn { cursor: pointer; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-xs { padding: 5px 10px; font-size: 0.78rem; }
+    .hud-strip {
+      margin-top: 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 14px; font-size: 0.82rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; border-bottom: 1.5px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { padding: 8px 15px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel[hidden] { display: none; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.04rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 0.82rem; font-weight: 700; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .codebox {
+      background: #0d1626; color: #e2e8f0; border-radius: 10px; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem;
+      overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: var(--surface);
+      padding: 10px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 700;
+      box-shadow: var(--shadow); z-index: 99; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🐱</div>
+        <div>
+          <div class="brand-title">RemoteCat 遠端貓 <span class="pill">純 Go × BSD-3 Tailcat 商用版 v0.2.0</span></div>
+          <div class="brand-sub">免帳號 P2P WireGuard 遠端支援 · 強制 --allow 白名單 · 用戶同意授權與一鍵斷線 · Windows Defender 透明送審</div>
+        </div>
+      </div>
+      <div class="row">
+        <select id="themeSel" aria-label="切換風格">
+          <option value="mint">🌿 清茶薄荷</option>
+          <option value="sky">🌤️ 晨光晴空</option>
+          <option value="caramel">🌅 暖陽焦糖</option>
+          <option value="shield">🛡️ 星空盾牌</option>
+          <option value="clean">🎨 極簡純淨</option>
+          <option value="monolith">🪨 巨石暗色</option>
+        </select>
+        <a class="btn" href="https://hwoo.xdove.win" target="_blank" rel="noopener">📣 HWOO 喊我</a>
+        <a class="btn" href="https://pcc.xdove.win" target="_blank" rel="noopener">🏛️ PCC 雷達</a>
+      </div>
+    </header>
+
+    <div class="hud-strip">
+      <span id="hudSummary">🔐 加密通道：AES-256-GCM + HMAC-SHA256 + 防重放 ｜ 🛡️ 絕無 UAC 繞過 / 無加殼 ｜ 📡 自建 DERP：<code>derp.xdove.win</code></span>
+      <div class="row">
+        <input id="adminTokenInput" type="password" placeholder="輸入管理員金鑰解鎖遠控面板" style="width:220px" />
+        <button id="btnLogin" class="btn btn-primary btn-xs">🔑 解鎖主控台</button>
+        <span id="authBadge" class="pill">唯讀模式</span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="sessions">💻 線上客戶端與遠端操作</button>
+      <button class="tab-btn" data-tab="downloads">📦 下載中心與 Windows Defender 送審包</button>
+      <button class="tab-btn" data-tab="derp">📡 自建 DERP 中繼整合 (Q2)</button>
+      <button class="tab-btn" data-tab="audit">🧾 不可竄改稽核日誌</button>
+    </nav>
+
+    <!-- TAB 1: SESSIONS & CONTROL -->
+    <section id="tab-sessions" class="panel">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">💻 已連線客戶端（須客戶點擊同意授權並強制 --allow 主控端公鑰）</h2>
+          <button id="btnRefreshSessions" class="btn btn-xs">🔄 重新整理</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>會話 ID / 主機</th>
+                <th>系統</th>
+                <th>Tailcat 位址 / DERP</th>
+                <th>安全狀態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTbody">
+              <tr><td colspan="5" style="color:var(--muted)">請先輸入管理員金鑰解鎖，或等待客戶端啟動同意授權連線。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>📤 推送檔案（SHA-256 校驗，僅暫存不自動執行）</h3>
+          <div class="field">
+            <span>目標會話 ID</span>
+            <input id="ctrlSessionId" type="text" placeholder="點選上方客戶端自動帶入" />
+          </div>
+          <div class="field">
+            <span>檔案名稱（嚴格阻擋 ../ 路徑穿越）</span>
+            <input id="pushFilename" type="text" value="gscc_diag_check.txt" />
+          </div>
+          <div class="field">
+            <span>檔案內容（UTF-8 文字或工具腳本）</span>
+            <textarea id="pushContent" rows="3">GSCC RemoteCat Diagnostic Payload - Verified via SHA-256</textarea>
+          </div>
+          <button id="btnPushFile" class="btn btn-primary btn-xs">📤 加密推送至客戶端暫存區</button>
+          <hr style="border:none;border-top:1px dashed var(--border);margin:14px 0" />
+          <h3>⚙️ 帶參數遠端執行（必經客戶端彈窗明確同意！）</h3>
+          <div class="field">
+            <span>可執行檔路徑或指令（不經 Shell 注入）</span>
+            <input id="execBin" type="text" value="/bin/echo" />
+          </div>
+          <div class="field">
+            <span>參數列表（空白分隔）</span>
+            <input id="execArgs" type="text" value="GSCC-RemoteCat-OK --verified" />
+          </div>
+          <div class="field">
+            <span>向客戶說明本次執行用途</span>
+            <input id="execReason" type="text" value="執行巨石網路連通性與設定版本健檢" />
+          </div>
+          <button id="btnExecCmd" class="btn btn-primary btn-xs">🛡️ 送出執行授權請求</button>
+        </div>
+
+        <div class="card">
+          <h3>💬 推播訊息至客戶端浮動小視窗</h3>
+          <div class="field">
+            <span>客服訊息內容</span>
+            <textarea id="msgText" rows="2">您好！巨石工程師已連線，即將協助檢測網路設定，隨時可點擊下方紅色按鈕立即斷線。</textarea>
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <button id="btnSendMsg" class="btn btn-primary btn-xs">📨 推播至小視窗</button>
+            <button id="btnStartRec" class="btn btn-xs">🔴 請求開啟操作錄影</button>
+            <button id="btnStopRec" class="btn btn-xs">⏹️ 停止錄影</button>
+          </div>
+          <hr style="border:none;border-top:1px dashed var(--border);margin:14px 0" />
+          <h3>🤖 阿傑 AI Agent 協作接口（全稽核・僅預覽/須用戶同意）</h3>
+          <div class="row" style="margin-bottom:8px">
+            <button class="btn btn-xs" data-ai-act="screenshot">📸 請求畫面快照</button>
+            <button class="btn btn-xs" data-ai-act="mouse_preview">🖱️ AI 滑鼠預覽座標 (420,280)</button>
+            <button class="btn btn-xs" data-ai-act="type_preview">⌨️ AI 鍵盤建議文字預覽</button>
+          </div>
+          <div id="cmdResultBox" class="codebox">等待操作...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DOWNLOADS & WD SUBMISSION -->
+    <section id="tab-downloads" class="panel" hidden>
+      <div class="card">
+        <h2>📦 RemoteCat 雙版本用戶端下載中心與 Windows Defender 送審包</h2>
+        <p style="font-size:0.86rem;color:var(--muted)">
+          所有 Windows 執行檔均以純 Go <code>CGO_ENABLED=0</code> 編譯，零 UPX 加殼、零混淆、嵌入正統 COFF <code>RT_MANIFEST</code>（區分 <code>asInvoker</code> 標準版與 <code>requireAdministrator</code> 維護版），並自動打包 SHA-256 與微軟送審報告。
+        </p>
+        <table>
+          <thead><tr><th>檔案名稱</th><th>用途說明</th><th>大小</th><th>下載</th></tr></thead>
+          <tbody id="downloadsTbody"><tr><td colspan="4">載入中...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: SELF-HOSTED DERP -->
+    <section id="tab-derp" class="panel" hidden>
+      <div class="card">
+        <h2>📡 自建 DERP 中繼伺服器與 Tailcat 原生整合（回應小維 Q2）</h2>
+        <p style="font-size:0.86rem;color:var(--muted)">
+          官方免費 <code>tailcat.dev</code> DERP 僅供測試不附 SLA。巨石商用可直接部署 <code>deploy/derper/compose.yaml</code>（僅需 TCP 443 + UDP 3478），並透過下列兩行原生指令完成零 Control Plane 整合：
+        </p>
+        <div class="codebox"># 方式 A：將自建 DERP 直接編入 server 金鑰與 tc... 位址（無須外部 derpmap）
+tailcat genkey --key=gscc-prod --region=derp.xdove.win
+tailcat serve all --key=gscc-prod --allow=nodekey:&lt;主控端公鑰&gt;
+
+# 方式 B：以 HTTPS 託管多節點 derpmap.json（支援台灣主節點＋海外備援）
+tailcat --derpmap-url=https://derp.xdove.win/derpmap.json serve all --allow=nodekey:&lt;主控端公鑰&gt;</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT -->
+    <section id="tab-audit" class="panel" hidden>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">🧾 不可竄改遠端操作與資安稽核日誌</h2>
+          <button id="btnRefreshAudit" class="btn btn-xs">🔄 更新日誌</button>
+        </div>
+        <table>
+          <thead><tr><th>時間 (UTC)</th><th>操作者</th><th>會話</th><th>動作</th><th>狀態</th><th>詳情</th></tr></thead>
+          <tbody id="auditTbody"><tr><td colspan="6" style="color:var(--muted)">解鎖主控台後可檢視完整稽核紀錄。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    let adminToken = localStorage.getItem("rc_admin_tok") || "";
+
+    function showToast(msg) {
+      const el = $("#toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => (el.style.display = "none"), 2800);
+    }
+
+    async function api(url, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (adminToken) headers["X-Admin-Token"] = adminToken;
+      const res = await fetch(url, { credentials: "same-origin", ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // Theme switcher
+    $("#themeSel").value = document.documentElement.getAttribute("data-theme") || "mint";
+    $("#themeSel").addEventListener("change", (e) => {
+      document.documentElement.setAttribute("data-theme", e.target.value);
+      localStorage.setItem("gscc_theme:remotecat", e.target.value);
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => (p.hidden = true));
+        b.classList.add("active");
+        $("#tab-" + b.dataset.tab).hidden = false;
+        if (b.dataset.tab === "downloads") loadDownloads();
+        if (b.dataset.tab === "audit") loadAudit();
+      });
+    });
+
+    async function loadDownloads() {
+      const d = await api("/api/downloads");
+      $("#downloadsTbody").innerHTML = (d.files || []).length
+        ? d.files.map((f) => `<tr><td><code>${esc(f.name)}</code></td><td>${esc(f.desc || "發行檔")}</td><td>${(f.size_bytes/1024).toFixed(1)} KB</td><td><a class="btn btn-primary btn-xs" href="${esc(f.url)}">⬇️ 下載</a></td></tr>`).join("")
+        : `<tr><td colspan="4">尚無建置檔案</td></tr>`;
+    }
+
+    async function loadSessions() {
+      try {
+        const d = await api("/api/sessions");
+        $("#authBadge").textContent = "🔓 已驗證主控端";
+        $("#authBadge").className = "pill pill-ok";
+        const rows = d.sessions || [];
+        if (!rows.length) {
+          $("#sessionsTbody").innerHTML = `<tr><td colspan="5" style="color:var(--muted)">目前尚無線上客戶端。</td></tr>`;
+          return;
+        }
+        if (!$("#ctrlSessionId").value && rows[0]) $("#ctrlSessionId").value = rows[0].id;
+        $("#sessionsTbody").innerHTML = rows.map((s) => `
+          <tr>
+            <td><strong>${esc(s.hostname)}</strong><br/><code style="font-size:0.75rem">${esc(s.id)}</code></td>
+            <td>${esc(s.os)}/${esc(s.arch)}<br/><small>v${esc(s.version)}</small></td>
+            <td><code style="font-size:0.74rem">${esc((s.tailcat_addr || "waiting").slice(0, 34))}…</code><br/><small>DERP: ${esc(s.derp_region || "auto")}</small></td>
+            <td>
+              ${s.disconnected ? '<span class="pill pill-danger">🛑 已斷線</span>' : (s.online ? '<span class="pill pill-ok">🟢 連線中</span>' : '<span class="pill">⚪ 離線</span>')}
+              ${s.consent_granted ? '<span class="pill pill-ok">✅ 用戶已授權</span>' : '<span class="pill">⏳ 待授權</span>'}
+              ${s.recording_active ? '<span class="pill pill-danger">🔴 錄影中</span>' : ''}
+            </td>
+            <td class="row">
+              <button class="btn btn-xs" onclick="document.getElementById('ctrlSessionId').value='${esc(s.id)}'">🎯 選取</button>
+              <button class="btn btn-danger btn-xs" onclick="disconnectSession('${esc(s.id)}')">🛑 強制斷線</button>
+            </td>
+          </tr>`).join("");
+        $("#cmdResultBox").textContent = JSON.stringify(rows[0]?.commands?.slice(-5) || [], null, 2);
+      } catch (e) {
+        $("#authBadge").textContent = "🔒 請輸入管理員金鑰";
+      }
+    }
+
+    async function loadAudit() {
+      try {
+        const d = await api("/api/audit");
+        $("#auditTbody").innerHTML = (d.events || []).slice(0, 40).map((ev) => `
+          <tr>
+            <td style="white-space:nowrap">${esc(ev.timestamp.replace("T"," ").slice(0,19))}</td>
+            <td><code>${esc(ev.actor)}</code></td>
+            <td><code>${esc(ev.session_id || "—")}</code></td>
+            <td><strong>${esc(ev.action)}</strong></td>
+            <td>${ev.allowed ? '<span class="pill pill-ok">ALLOW</span>' : '<span class="pill pill-danger">DENY</span>'}</td>
+            <td>${esc(ev.detail)}</td>
+          </tr>`).join("");
+      } catch (_) {}
+    }
+
+    window.disconnectSession = async (sid) => {
+      try {
+        const r = await api(`/api/sessions/${encodeURIComponent(sid)}/disconnect`, { method: "POST", body: "{}" });
+        showToast("已送出斷線指令");
+        $("#cmdResultBox").textContent = JSON.stringify(r, null, 2);
+        loadSessions();
+      } catch (e) { showToast(e.message); }
+    };
+
+    $("#btnLogin").addEventListener("click", async () => {
+      const tok = $("#adminTokenInput").value.trim();
+      if (!tok) return showToast("請輸入管理員金鑰");
+      try {
+        await api("/api/auth/login", { method: "POST", body: JSON.stringify({ token: tok }) });
+        adminToken = tok;
+        localStorage.setItem("rc_admin_tok", tok);
+        showToast("✅ 主控台解鎖成功");
+        loadSessions();
+        loadAudit();
+      } catch (e) { showToast("❌ " + e.message); }
+    });
+
+    $("#btnRefreshSessions").addEventListener("click", loadSessions);
+    $("#btnRefreshAudit").addEventListener("click", loadAudit);
+
+    $("#btnPushFile").addEventListener("click", async () => {
+      const sid = $("#ctrlSessionId").value.trim();
+      const filename = $("#pushFilename").value.trim();
+      const text = $("#pushContent").value;
+      const b64 = btoa(unescape(encodeURIComponent(text)));
+      try {
+        const r = await api(`/api/sessions/${encodeURIComponent(sid)}/push-file`, {
+          method: "POST", body: JSON.stringify({ filename, content_b64: b64 })
+        });
+        $("#cmdResultBox").textContent = JSON.stringify(r, null, 2);
+        showToast("📤 檔案已加密排入暫存佇列");
+      } catch (e) { showToast("❌ " + e.message); }
+    });
+
+    $("#btnExecCmd").addEventListener("click", async () => {
+      const sid = $("#ctrlSessionId").value.trim();
+      const executable = $("#execBin").value.trim();
+      const args = $("#execArgs").value.trim().split(/\s+/).filter(Boolean);
+      const reason = $("#execReason").value.trim();
+      try {
+        const r = await api(`/api/sessions/${encodeURIComponent(sid)}/exec`, {
+          method: "POST", body: JSON.stringify({ executable, args, reason })
+        });
+        $("#cmdResultBox").textContent = JSON.stringify(r, null, 2);
+        showToast("🛡️ 已送出執行請求（等待客戶端明確同意）");
+      } catch (e) { showToast("❌ " + e.message); }
+    });
+
+    $("#btnSendMsg").addEventListener("click", async () => {
+      const sid = $("#ctrlSessionId").value.trim();
+      try {
+        const r = await api(`/api/sessions/${encodeURIComponent(sid)}/message`, {
+          method: "POST", body: JSON.stringify({ text: $("#msgText").value.trim() })
+        });
+        $("#cmdResultBox").textContent = JSON.stringify(r, null, 2);
+        showToast("📨 訊息已推播至客戶端浮動小視窗");
+      } catch (e) { showToast("❌ " + e.message); }
+    });
+
+    $("#btnStartRec").addEventListener("click", async () => {
+      const sid = $("#ctrlSessionId").value.trim();
+      try {
+        const r = await api(`/api/sessions/${encodeURIComponent(sid)}/record`, { method: "POST", body: JSON.stringify({ action: "start" }) });
+        $("#cmdResultBox").textContent = JSON.stringify(r, null, 2);
+        showToast("🔴 已請求客戶端同意錄影");
+      } catch (e) { showToast("❌ " + e.message); }
+    });
+
+    $("#btnStopRec").addEventListener("click", async () => {
+      const sid = $("#ctrlSessionId").value.trim();
+      try {
+        const r = await api(`/api/sessions/${encodeURIComponent(sid)}/record`, { method: "POST", body: JSON.stringify({ action: "stop" }) });
+        $("#cmdResultBox").textContent = JSON.stringify(r, null, 2);
+        showToast("⏹️ 已停止錄影");
+      } catch (e) { showToast("❌ " + e.message); }
+    });
+
+    document.querySelectorAll("[data-ai-act]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const sid = $("#ctrlSessionId").value.trim();
+        const action = btn.dataset.aiAct;
+        const params = action === "mouse_preview" ? { x: 420, y: 280 } : action === "type_preview" ? { text: "ipconfig /all" } : {};
+        try {
+          const r = await api("/api/ai/action", {
+            method: "POST", body: JSON.stringify({ session_id: sid, agent_name: "AJ-AI", action, params })
+          });
+          $("#cmdResultBox").textContent = JSON.stringify(r, null, 2);
+          showToast("🤖 AI 協作請求已送出（全稽核）");
+        } catch (e) { showToast("❌ " + e.message); }
+      });
+    });
+
+    // Auto-init: check if URL passes ?token= for verified demo screenshots
+    const urlTok = new URLSearchParams(location.search).get("token");
+    if (urlTok) { adminToken = urlTok; }
+    loadDownloads();
+    loadSessions();
+    setInterval(loadSessions, 5000);
+  </script>
+</body>
+</html>

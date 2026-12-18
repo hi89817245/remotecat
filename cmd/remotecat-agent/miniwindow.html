@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐱 遠端貓協助連線中｜RemoteCat 安全浮動視窗</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif;
+      background: #0d1b2a; color: #f8fafc; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .win {
+      width: 460px; max-width: 100%; background: #132238; border: 2px solid #0f766e;
+      border-radius: 20px; box-shadow: 0 22px 52px rgba(0,0,0,0.55); overflow: hidden;
+    }
+    .hdr {
+      background: linear-gradient(135deg, #0f766e, #0284c7); padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr h1 { margin: 0; font-size: 1.05rem; font-weight: 900; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 800; background: rgba(255,255,255,0.2); color: #fff;
+    }
+    .badge-rec { background: #dc2626; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity: 0.55; } }
+    .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .info-row {
+      display: grid; grid-template-columns: 1fr 112px; gap: 12px; align-items: center;
+      background: #1b2f4b; border-radius: 14px; padding: 12px; border: 1px solid #2a4365;
+    }
+    .qr-box {
+      background: #fff; padding: 6px; border-radius: 10px; text-align: center; color: #0f172a;
+      font-size: 0.66rem; font-weight: 800;
+    }
+    .kv { font-size: 0.8rem; color: #cbd5e1; line-height: 1.55; }
+    .kv strong { color: #fff; }
+    .card {
+      background: #182b44; border: 1px solid #2a4365; border-radius: 14px; padding: 12px;
+    }
+    .card-warn { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+    .card h2 { margin: 0 0 6px; font-size: 0.88rem; color: #93c5fd; }
+    .msg-list { max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
+    .msg-item { background: #0f1f33; padding: 8px 10px; border-radius: 10px; border-left: 3px solid #38bdf8; }
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 11px 14px; font-size: 0.92rem;
+      font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-ok { background: #059669; color: #fff; }
+    .btn-deny { background: #475569; color: #fff; }
+    .btn-stop {
+      background: linear-gradient(135deg, #dc2626, #be123c); color: #fff;
+      font-size: 1rem; padding: 13px 16px; box-shadow: 0 8px 20px rgba(220, 38, 38, 0.38);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    code { background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 5px; font-size: 0.76rem; }
+    .muted { color: #94a3b8; font-size: 0.76rem; }
+  </style>
+</head>
+<body>
+  <div class="win">
+    <div class="hdr">
+      <h1 id="hdrTitle">🐱 遠端貓協助連線中</h1>
+      <div style="display:flex;gap:6px">
+        <span id="recBadge" class="badge badge-rec" style="display:none">🔴 錄影中</span>
+        <span id="stateBadge" class="badge">檢查中…</span>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="info-row">
+        <div class="kv">
+          <div>客服管道：<strong>巨石電腦技術支援</strong></div>
+          <div>LINE@ ID：<strong id="lineOA">@gscc_support</strong></div>
+          <div>免門號回呼：<strong id="supportUrl">hwoo.xdove.win</strong></div>
+          <div>會話 ID：<code id="sessId">—</code></div>
+          <div>加密白名單：<code id="allowKey">nodekey:...</code></div>
+        </div>
+        <div class="qr-box">
+          <!-- Crisp pure-SVG deterministic QR visual for support portal -->
+          <svg viewBox="0 0 25 25" width="92" height="92" aria-label="客服 QR Code">
+            <rect width="25" height="25" fill="#fff"/>
+            <path fill="#0f172a" d="M1,1h7v7h-7zM2,2v5h5v-5zM3,3h3v3h-3zM17,1h7v7h-7zM18,2v5h5v-5zM19,3h3v3h-3zM1,17h7v7h-7zM2,18v5h5v-5zM3,19h3v3h-3zM10,2h2v2h-2zM13,2h2v1h-2zM10,5h1v3h-1zM12,4h3v2h-3zM10,10h3v3h-3zM14,9h2v2h-2zM17,10h2v3h-2zM20,10h3v2h-3zM2,10h3v2h-3zM6,10h3v1h-3zM5,12h3v3h-3zM1,14h2v2h-2zM10,15h2v2h-2zM13,14h3v2h-3zM17,15h2v2h-2zM21,14h2v3h-2zM10,19h3v2h-3zM14,18h2v3h-2zM17,19h3v2h-3zM21,19h2v4h-2zM11,22h4v2h-4zM17,22h3v2h-3z"/>
+          </svg>
+          <div>掃碼聯絡客服</div>
+        </div>
+      </div>
+
+      <!-- Explicit initial consent gate -->
+      <div id="consentGate" class="card card-warn" style="display:none">
+        <h2>🛡️ 請確認是否同意啟動本次遠端協助？</h2>
+        <div class="muted" style="margin-bottom:10px">
+          本程式不會安裝開機常駐、不繞過 Windows UAC、不執行未經您點擊確認的外部指令；您隨時可點下方紅色按鈕一鍵中斷連線。
+        </div>
+        <div class="btn-row">
+          <button id="btnConsentYes" class="btn btn-ok">✅ 我同意開始協助</button>
+          <button id="btnConsentNo" class="btn btn-deny">❌ 拒絕並關閉</button>
+        </div>
+      </div>
+
+      <!-- Per-command interactive user approval card -->
+      <div id="approvalCard" class="card card-warn" style="display:none">
+        <h2>⚠️ 工程師請求執行指令（需您明確同意）</h2>
+        <div id="approvalDetail" class="kv" style="margin-bottom:10px"></div>
+        <div class="btn-row">
+          <button id="btnApproveExec" class="btn btn-ok">✅ 允許本次執行</button>
+          <button id="btnRejectExec" class="btn btn-deny">🚫 拒絕執行</button>
+        </div>
+      </div>
+
+      <!-- Support messages -->
+      <div class="card">
+        <h2>💬 客服即時推播訊息 &amp; 暫存檔案</h2>
+        <div id="msgList" class="msg-list">
+          <div class="muted">尚無訊息；所有傳入檔案僅會暫存並驗證 SHA-256，絕不自動執行。</div>
+        </div>
+      </div>
+
+      <!-- Prominent One-Click Disconnect -->
+      <button id="btnDisconnect" class="btn btn-stop">🛑 一鍵立即斷線（立即終止連線與隧道）</button>
+      <div class="muted" style="text-align:center">RemoteCat v0.2.0 · 無常駐 · 全程透明可視 · 巨石電腦 GSCC</div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    let activeApprovalId = null;
+
+    async function refresh() {
+      try {
+        const res = await fetch("/api/state");
+        const s = await res.json();
+        $("#lineOA").textContent = s.line_oa || "@gscc_support";
+        $("#supportUrl").textContent = (s.support_url || "https://hwoo.xdove.win/call/musle").replace(/^https?:\/\//, "");
+        $("#sessId").textContent = s.session_id || "—";
+        $("#allowKey").textContent = (s.controller_allow_key || "").slice(0, 24) + "…";
+        $("#recBadge").style.display = s.recording_active ? "inline-flex" : "none";
+
+        if (s.disconnected) {
+          $("#hdrTitle").textContent = "🛑 遠端貓已安全斷線";
+          $("#stateBadge").textContent = "已終止連線";
+          $("#consentGate").style.display = "none";
+          $("#approvalCard").style.display = "none";
+          $("#btnDisconnect").disabled = true;
+          $("#btnDisconnect").textContent = "✅ 已徹底斷線並清除通道";
+          return;
+        }
+        if (!s.consent_granted) {
+          $("#hdrTitle").textContent = "⏳ 遠端貓等待您授權連線";
+          $("#stateBadge").textContent = "待同意授權";
+          $("#consentGate").style.display = "block";
+        } else {
+          $("#hdrTitle").textContent = "🐱 遠端貓協助連線中";
+          $("#stateBadge").textContent = "🟢 已加密連線";
+          $("#consentGate").style.display = "none";
+        }
+
+        const pending = (s.pending_approvals || [])[0];
+        if (pending) {
+          activeApprovalId = pending.id;
+          const p = pending.payload || {};
+          $("#approvalCard").style.display = "block";
+          $("#approvalDetail").innerHTML = `
+            <div>動作類型：<strong>${esc(pending.type)}</strong></div>
+            ${p.executable ? `<div>指令：<code>${esc(p.executable)} ${esc((p.args || []).join(" "))}</code></div>` : ""}
+            ${p.reason ? `<div>工程師說明：<strong>${esc(p.reason)}</strong></div>` : ""}
+            ${p.action ? `<div>AI 預覽動作：<code>${esc(p.action)}</code> ${esc(JSON.stringify(p.params || {}))}</div>` : ""}
+          `;
+        } else {
+          activeApprovalId = null;
+          $("#approvalCard").style.display = "none";
+        }
+
+        const items = [];
+        for (const m of (s.messages || [])) {
+          items.push(`<div class="msg-item"><strong>${esc(m.from)}：</strong>${esc(m.text)}</div>`);
+        }
+        for (const f of (s.staged_files || [])) {
+          items.push(`<div class="msg-item">📦 已安全暫存：<code>${esc(f.name)}</code>（SHA256: <code>${esc((f.sha256||"").slice(0,12))}</code>，未自動執行）</div>`);
+        }
+        if (items.length) $("#msgList").innerHTML = items.join("");
+      } catch (_) {}
+    }
+
+    $("#btnConsentYes").addEventListener("click", async () => {
+      await fetch("/api/consent", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ allow: true }) });
+      refresh();
+    });
+    $("#btnConsentNo").addEventListener("click", async () => {
+      await fetch("/api/disconnect", { method: "POST" });
+      refresh();
+    });
+    $("#btnApproveExec").addEventListener("click", async () => {
+      if (!activeApprovalId) return;
+      await fetch("/api/approve", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ command_id: activeApprovalId, allow: true }) });
+      refresh();
+    });
+    $("#btnRejectExec").addEventListener("click", async () => {
+      if (!activeApprovalId) return;
+      await fetch("/api/approve", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ command_id: activeApprovalId, allow: false }) });
+      refresh();
+    });
+    $("#btnDisconnect").addEventListener("click", async () => {
+      await fetch("/api/disconnect", { method: "POST" });
+      refresh();
+    });
+
+    refresh();
+    setInterval(refresh, 1500);
+  </script>
+</body>
+</html>
